@@ -2,7 +2,12 @@
 (function () {
     "use strict";
 
-    const FORM_ID = "BDutpn4fT4g";
+    // ────────────────────────────────────────────────────────
+    //  Formcarry endpoint: https://formcarry.com/s/BogOyhwUBk1
+    //  Письма приходят на email, указанный в настройках формы
+    //  (shelpshelpov@gmail.com). Не забудьте подтвердить его!
+    // ────────────────────────────────────────────────────────
+    const FORM_ID = "BogOyhwUBk1";
     const ENDPOINT = "https://formcarry.com/s/" + FORM_ID;
     const STORAGE_KEY = "feedbackFormData";
     const FORM_HASH = "#feedback";
@@ -17,11 +22,7 @@
 
     function setStatus(text, type) {
         statusEl.textContent = text;
-        statusEl.className = "status" + (
-            type
-            ? " " + type
-            : ""
-        );
+        statusEl.className = "status" + (type ? " " + type : "");
     }
 
     // ---------- LocalStorage ----------
@@ -33,9 +34,7 @@
         data.agree = document.getElementById("agree").checked;
         try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-        } catch (ignore) {
-            // хранилище недоступно - ничего не делаем
-        }
+        } catch (ignore) {}
     }
 
     function restoreData() {
@@ -45,9 +44,7 @@
         } catch (ignore) {
             data = null;
         }
-        if (!data) {
-            return;
-        }
+        if (!data) { return; }
         fields.forEach(function (id) {
             document.getElementById(id).value = data[id] || "";
         });
@@ -57,9 +54,7 @@
     function clearData() {
         try {
             localStorage.removeItem(STORAGE_KEY);
-        } catch (ignore) {
-            // хранилище недоступно - ничего не делаем
-        }
+        } catch (ignore) {}
         form.reset();
     }
 
@@ -76,7 +71,7 @@
 
     function openForm() {
         if (!(history.state && history.state.popup)) {
-            history.pushState({popup: true}, "", FORM_HASH);
+            history.pushState({ popup: true }, "", FORM_HASH);
         }
         showPopup();
     }
@@ -110,7 +105,7 @@
         }
     });
 
-    // ---------- Отправка ----------
+    // ---------- Валидация ----------
     const fioInput = document.getElementById("fio");
     const phoneInput = document.getElementById("phone");
     const orgInput = document.getElementById("org");
@@ -118,43 +113,22 @@
     const agreeInput = document.getElementById("agree");
 
     function checkField(input, isValid, text) {
-        input.setCustomValidity(
-            isValid
-            ? ""
-            : text
-        );
+        input.setCustomValidity(isValid ? "" : text);
     }
 
     function validateFields() {
         const fio = fioInput.value.trim();
         const phoneDigits = phoneInput.value.replace(/\D/g, "");
 
-        checkField(
-            fioInput,
-            fio !== "" && !(/\d/).test(fio),
-            "Введите ФИО без цифр"
-        );
+        checkField(fioInput, fio !== "" && !(/\d/).test(fio), "Введите ФИО без цифр");
         checkField(
             phoneInput,
-            (/^[0-9+()\s\-]+$/).test(phoneInput.value) &&
-                    phoneDigits.length >= 10,
+            (/^[0-9+()\s\-]+$/).test(phoneInput.value) && phoneDigits.length >= 10,
             "Введите телефон: только цифры, не менее 10"
         );
-        checkField(
-            orgInput,
-            orgInput.value.trim() !== "",
-            "Заполните поле «Организация»"
-        );
-        checkField(
-            messageInput,
-            messageInput.value.trim() !== "",
-            "Заполните поле «Сообщение»"
-        );
-        checkField(
-            agreeInput,
-            agreeInput.checked,
-            "Необходимо согласие с политикой обработки данных"
-        );
+        checkField(orgInput, orgInput.value.trim() !== "", "Заполните поле «Организация»");
+        checkField(messageInput, messageInput.value.trim() !== "", "Заполните поле «Сообщение»");
+        checkField(agreeInput, agreeInput.checked, "Необходимо согласие с политикой обработки данных");
     }
 
     fioInput.addEventListener("input", function () {
@@ -170,6 +144,7 @@
     form.addEventListener("change", validateFields);
     validateFields();
 
+    // ---------- Отправка ----------
     form.addEventListener("submit", function (event) {
         event.preventDefault();
         validateFields();
@@ -189,12 +164,12 @@
                 "Content-Type": "application/json"
             },
             body: JSON.stringify({
-                name: document.getElementById("fio").value,
+                name: fioInput.value,
                 email: document.getElementById("email").value,
-                phone: document.getElementById("phone").value,
-                organization: document.getElementById("org").value,
-                message: document.getElementById("message").value,
-                agree: document.getElementById("agree").checked
+                phone: phoneInput.value,
+                organization: orgInput.value,
+                message: messageInput.value,
+                agree: agreeInput.checked
             })
         }).then(function (response) {
             return response.json().then(function (result) {
@@ -202,10 +177,7 @@
                     clearData();
                     setStatus("Спасибо! Сообщение успешно отправлено.", "ok");
                 } else {
-                    setStatus(
-                        "Ошибка отправки: " + (result.message || response.status),
-                        "error"
-                    );
+                    setStatus("Ошибка отправки: " + (result.message || response.status), "error");
                 }
             });
         }).catch(function () {
@@ -219,8 +191,7 @@
     restoreData();
     validateFields();
     if (location.hash === FORM_HASH) {
-        history.replaceState({popup: true}, "", FORM_HASH);
+        history.replaceState({ popup: true }, "", FORM_HASH);
         showPopup();
     }
 }());
-                                               
